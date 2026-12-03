@@ -1,0 +1,23 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: wasla:local
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${PORT:-3001}:3001"
+    environment:
+      NODE_ENV: "${NODE_ENV:-production}"
+      HOST: 0.0.0.0
+      PORT: 3001
+      WASLA_DB_PATH: /app/server/data/wasla.sqlite
+      WASLA_ALLOWED_ORIGINS: "${WASLA_ALLOWED_ORIGINS:-http://localhost:3001,http://127.0.0.1:3001}"
+      WASLA_ADMIN_EMAIL: "${WASLA_ADMIN_EMAIL:-}"
+      WASLA_ADMIN_PASSWORD: "${WASLA_ADMIN_PASSWORD:-}"
+    volumes:
+      - wasla-data:/app/server/data
+
+volumes:
+  wasla-data:

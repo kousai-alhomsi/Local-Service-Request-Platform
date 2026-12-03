@@ -1,0 +1,17 @@
+node_modules
+dist
+server/data
+.git
+.github
+.agents
+.codex
+.aws
+.npm-cache
+.tmp
+.env
+.env.*
+!.env.example
+*.log
+*.pdf
+*.zip
+3011f814-c790-47b2-bb04-2649c60d473c.jpg
