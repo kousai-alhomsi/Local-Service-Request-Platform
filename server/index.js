@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { canTransitionRequest } from './request-status.js';
 
 const scrypt = promisify(scryptCallback);
 const here = dirname(fileURLToPath(import.meta.url));
@@ -396,8 +397,7 @@ async function handle(req, res) {
       if (!request) fail(404, 'لم نعثر على الطلب المطلوب.');
       if (request.provider_id !== user.id) fail(403, 'هذا الطلب غير تابع لحسابك.');
       const status = body.status;
-      const nextStatuses = { pending: ['accepted', 'rejected'], accepted: ['progress'], progress: ['completed'] };
-      if (!nextStatuses[request.status]?.includes(status)) fail(409, 'لا يمكن تغيير الطلب إلى هذه الحالة الآن.');
+      if (!canTransitionRequest(request.status, status)) fail(409, 'لا يمكن تغيير الطلب إلى هذه الحالة الآن.');
       const created = now();
       db.exec('BEGIN IMMEDIATE');
       try {
@@ -446,7 +446,7 @@ const server = createServer((req, res) => {
   });
 });
 server.listen(port, host, () => {
-  console.log(`وصلة API يعمل على http://${host}:${port}`);
+  console.log(`وصلة API يعمل على http://${host}:${server.address().port}`);
   if (process.env.NODE_ENV !== 'production') console.log(`حسابات العرض: student@wasla.local / ${seedPassword} — print@wasla.local / ${seedPassword} — repair@wasla.local / ${seedPassword}`);
 });
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.close(() => { db.close(); process.exit(0); }));
